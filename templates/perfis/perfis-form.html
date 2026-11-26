@@ -8,18 +8,26 @@
 
   <div class="card shadow-sm">
     <div class="card-body p-4">
-      <form class="row g-3">
+      <form action="{{ url_for('inserir_perfil') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
 
         <div class="col-12">
           <label for="nome" class="form-label">Nome do perfil</label>
-          <input type="text" class="form-control" id="nome" name="nome" required>
+          <input value="{{nome}}" type="text" class="form-control" id="nome" name="nome" required minlength="3">
+        </div>
+
+        <div class="col-12">
+          <label for="descricao" class="form-label">Descrição</label>
+          <textarea class="form-control" id="descricao" name="descricao" rows="3" maxlength="255">
+            {{descricao}}
+          </textarea>
         </div>
 
         <div class="col-12 d-flex justify-content-between mt-4">
           <a href="{{ url_for('listar_perfis') }}" class="btn btn-link">Voltar</a>
           <div>
             <button type="reset" class="btn btn-outline-secondary">Limpar</button>
-            <button type="button" class="btn btn-primary">Salvar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
           </div>
         </div>
 
