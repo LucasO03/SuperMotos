@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, url_for, request, flash
+from flask import Flask, redirect, render_template, url_for, request, flash, abort
 from flask_wtf.csrf import CSRFProtect
 
 from db import execute_one, execute_query, execute_insert
@@ -69,8 +69,66 @@ def inserir_perfil():
             else:
                 raise
 
-    return render_template("perfis/perfis-form.html", nome=nome, descricao=descricao)
+    return render_template("perfis/perfis-form.html", acao='inserir', nome=nome, descricao=descricao)
 
+
+@app.route("/perfis/<int:id_perfil>/editar", methods=['GET', 'POST'])
+def editar_perfil(id_perfil):
+
+    perfil = execute_one(' SELECT id_perfil, nome, descricao FROM perfis WHERE id_perfil = %s ', (id_perfil,))
+
+    if not perfil:
+        abort(404)
+
+    nome = perfil['nome']
+    descricao = perfil['descricao']
+    
+    if request.method == 'POST':
+
+        nome = request.form.get('nome').strip()
+        descricao = request.form.get('descricao').strip()
+
+        try:
+            execute_query('''
+                    UPDATE perfis SET
+                        nome = %s,
+                        descricao = %s
+                    WHERE id_perfil = %s ''', (nome, descricao, id_perfil))
+
+            flash(f'Perfil: {id_perfil} - {nome} alterado com sucesso', 'success')
+
+            return redirect(url_for('listar_perfis'))
+        except Error as erro:
+            if erro.errno == 1062:
+                flash('Já existe um perfil com este nome', 'danger')
+            else:
+                raise
+
+    return render_template("perfis/perfis-form.html", acao='editar', nome=nome, descricao=descricao, id_perfil=id_perfil)
+
+@app.route("/perfis/<int:id_perfil>/excluir", methods=['POST'])
+def excluir_perfil(id_perfil):
+    perfil = execute_one(' SELECT id_perfil, nome, descricao FROM perfis WHERE id_perfil = %s ', (id_perfil,))
+
+    if not perfil:
+        abort(404)
+
+    nome = perfil['nome']
+
+    try:
+        execute_query('''
+                DELETE FROM perfis
+                WHERE id_perfil = %s ''', (id_perfil,))
+
+        flash(f'Perfil: {id_perfil} - {nome} deletado com sucesso', 'warning')
+
+    except Error as erro:
+        if erro.errno == 1451:
+            flash('PERFIL NÃO PODE SER EXCLUÍDO', 'danger')
+        else:
+            raise
+
+    return redirect(url_for('listar_perfis'))
 
 @app.route("/produtos/listar")
 def listar_produtos():

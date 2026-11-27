@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body class="d-flex flex-column min-vh-100 {% block classe_body %}{% endblock %}">
+<body class="d-flex flex-column min-vh-100">
 
   {% block navbar %}
   <nav class="navbar navbar-expand-lg bg-primary shadow-sm" data-bs-theme="dark">
@@ -26,15 +26,20 @@
 
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav me-auto">
-          
+
           <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
               href="{{ url_for('dashboard') }}">Dashboard</a>
           </li>
 
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle {% if request.path.startswith('/usuarios') %}active{% endif %}"
-              href="#" role="button" data-bs-toggle="dropdown">Usuários</a>
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+              href="{{ url_for('dashboard') }}">Sobre o Projeto</a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.path.startswith('/usuarios') %}active{% endif %}" href="#"
+              role="button" data-bs-toggle="dropdown">Usuários</a>
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="{{ url_for('listar_usuarios') }}">Listagem</a></li>
               <li><a class="dropdown-item" href="{{ url_for('inserir_usuario') }}">Cadastro</a></li>
@@ -42,8 +47,8 @@
           </li>
 
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle {% if request.path.startswith('/perfis') %}active{% endif %}"
-              href="#" role="button" data-bs-toggle="dropdown">Perfis</a>
+            <a class="nav-link dropdown-toggle {% if request.path.startswith('/perfis') %}active{% endif %}" href="#"
+              role="button" data-bs-toggle="dropdown">Perfis</a>
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="{{ url_for('listar_perfis') }}">Listagem</a></li>
               <li><a class="dropdown-item" href="{{ url_for('inserir_perfil') }}">Cadastro</a></li>
@@ -51,8 +56,8 @@
           </li>
 
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle {% if request.path.startswith('/produtos') %}active{% endif %}"
-              href="#" role="button" data-bs-toggle="dropdown">Produtos</a>
+            <a class="nav-link dropdown-toggle {% if request.path.startswith('/produtos') %}active{% endif %}" href="#"
+              role="button" data-bs-toggle="dropdown">Produtos</a>
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="{{ url_for('listar_produtos') }}">Listagem</a></li>
               <li><a class="dropdown-item" href="{{ url_for('inserir_produto') }}">Cadastro</a></li>
@@ -78,7 +83,7 @@
   </nav>
   {% endblock %}
 
-  <main class="container-fluid px-lg-4 py-4">
+  <main class="container-fluid px-lg-4 py-4 flex-grow-1">
     {% for tipo, mensagem in get_flashed_messages(with_categories=true) %}
     <div class="alert alert-{{ tipo }} alert-dismissible fade show" role="alert">
       {{ mensagem }}
@@ -95,9 +100,8 @@
   </footer>
   {% endblock %}
 
-  {% block scripts %}
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  {% endblock %}
+  {% block scripts %}{% endblock %}
 </body>
 
 </html>
